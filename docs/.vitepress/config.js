@@ -45,7 +45,20 @@ export default {
         {
           text: 'VS Code features',
           items: [
-            { text: 'Pod logs viewer', link: '/kube9/features/pod-logs/' }
+            { text: 'Cluster manager', link: '/kube9/features/cluster-manager/' },
+            { text: 'Pod logs viewer', link: '/kube9/features/pod-logs/' },
+            { text: 'Events viewer', link: '/kube9/features/events-viewer/' },
+            { text: 'Argo CD applications', link: '/kube9/features/argocd-application/' },
+            { text: 'Describe views', link: '/kube9/features/describe-view/' },
+            { text: 'YAML editor', link: '/kube9/features/yaml-editor/' }
+          ]
+        },
+        {
+          text: 'Resource guides',
+          items: [
+            { text: 'Pods', link: '/kube9/resources/pods/' },
+            { text: 'Deployments', link: '/kube9/resources/deployments/' },
+            { text: 'Services', link: '/kube9/resources/services/' }
           ]
         }
       ]

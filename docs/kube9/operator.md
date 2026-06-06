@@ -35,7 +35,7 @@ Install guidance including cluster version prerequisites lives in [chart prerequ
 
 ### Integrations
 
-- **Argo CD:** Auto-detect Argo deployments and expose GitOps context in status (`argocd.*` values).
+- **Argo CD:** Auto-detect Argo deployments, collect Application status via the Argo CD API on a configured cycle, and expose GitOps context (including drift signals) in operator status (`argocd.*` values). Connected Kube9 clients can rely on operator-backed detection instead of direct CRD probes.
 - **Trivy:** When you set `trivy.serverUrl`, probing and scans run per thresholds in values ([user guide](https://github.com/alto9/kube9-operator/blob/main/docs/assessment/user-guide.md)).
 
 ## How It Works

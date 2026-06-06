@@ -21,7 +21,7 @@ features:
     
   - icon: ☸️
     title: Kube9 Ecosystem
-    details: Complete Kubernetes management platform with VS Code extension, cluster operator, and AI-powered desktop app. All components work together seamlessly.
+    details: Kubernetes management with VS Code extension, in-cluster operator, freemium Desktop IDE, and portal-backed Pro AI. Recent work includes Argo CD application graphs, integrated Desktop terminal, and portal auth hardening.
     link: /kube9/
 ---
 

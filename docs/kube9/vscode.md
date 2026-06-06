@@ -16,8 +16,8 @@ With [kube9-operator](/kube9/operator) installed, tooling unlocks scheduled **We
 
 - **Multi-cluster explorer** — Navigate clusters namespaces and workloads via kubeconfig. Without kube9-operator installs you still operate clusters normally; the Helm chart activates **operated** mode surfaced by persisted assessment/metrics status (see kube9-operator chart README).
 - **Resource lifecycle** — Describe view/edit YAML scale restart logs delete workloads from tree context menus and the palette.
-- **Helm & Argo CD** — Helm tooling plus Argo CD application sync/actions when clusters include Argo CD.
-- **[Pod logs](/kube9/features/pod-logs/) & events** — kubectl-backed log streams and configurable cluster events workflows.
+- **Helm & Argo CD** — Helm package manager plus [Argo CD applications](/kube9/features/argocd-application/) with sync/refresh actions, drift details, and an interactive **resource graph** (dagre layout, sync/health badges, per-node actions).
+- **[Pod logs](/kube9/features/pod-logs/) & [events](/kube9/features/events-viewer/)** — kubectl-backed log streams and configurable cluster events workflows.
 - **Port forwards dashboards terminals** — Port-forward dashboards and terminal tooling where bundled.
 
 Privacy summaries appear in **Overview**; authoritative detail stays in the [upstream README](https://github.com/alto9/kube9-vscode/blob/main/README.md).
@@ -76,14 +76,24 @@ Configure Kube9 in VS Code **Settings**. Common options:
 - **`kube9.operatorNamespace`:** Leave unset for auto-detection, or set a string (all clusters) or an object mapping context name → namespace if the operator is not in the default location.
 - **Operator features:** Assessment and operator health views are available when the kube9-operator is installed and its status ConfigMap is readable with your kubeconfig.
 
-[Pod logs viewer](/kube9/features/pod-logs/) — stream and inspect pod logs inside VS Code.
+## Feature guides
+
+- [Pod logs viewer](/kube9/features/pod-logs/)
+- [Events viewer](/kube9/features/events-viewer/)
+- [Argo CD applications](/kube9/features/argocd-application/)
+- [Cluster manager](/kube9/features/cluster-manager/)
+- [YAML editor](/kube9/features/yaml-editor/)
+- [Describe views](/kube9/features/describe-view/)
+
+Detailed Argo CD setup and RBAC: [upstream integration guide](https://github.com/alto9/kube9-vscode/blob/main/docs/argocd-integration.md).
 
 ## First Steps
 
 1. Open **Kube9 Cluster Manager** in the Activity Bar, then the **Clusters** view.
 2. Confirm your kubeconfig is available (default: `~/.kube/config`).
 3. Expand a cluster and namespaces, or switch the active context from the tree.
-4. Use context menus or the Command Palette for actions such as **View Logs**, assessments, ArgoCD sync, and port forwarding.
+4. Use context menus or the Command Palette for actions such as **View Logs**, assessments, Argo CD sync, and port forwarding.
+5. Open an Argo CD application to use the **Graph** tab for topology or **Details** for overview and drift.
 
 ## Links
 

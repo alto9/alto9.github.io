@@ -37,6 +37,14 @@ Kube9 Desktop is a cross-platform Electron application: **Desktop Free** is full
 
 [Learn more about Kube9 Desktop →](/kube9/desktop)
 
+### 🌐 Kube9 Portal
+**Accounts, billing, and operator API keys**
+
+The web portal at **[app.kube9.io](https://app.kube9.io)** handles sign-in, Pro subscriptions, and API keys used to register in-cluster operators for Desktop Pro and hosted AI entitlements.
+
+- **Status:** Production portal (actively maintained)
+- **License:** Commercial (Free and Pro account tiers)
+
 ## How They Work Together
 
 ```mermaid
@@ -45,15 +53,19 @@ graph LR
     operator -->|runs in| cluster[Your Cluster]
     vscode -->|direct access| cluster
     desktop[Kube9 Desktop] -->|uses history from| operator
+    desktop -->|Pro sign-in| portal[Kube9 Portal]
+    portal -->|hosted AI| api[kube9-api]
 ```
 
-1. **Operator (Optional):** Runs in-cluster and provides validation plus status signaling
-2. **VS Code Extension:** Connects directly to Kubernetes and unlocks additional views when operator data is available
-3. **Desktop App:** Direct cluster access; Desktop Pro optionally uses operator-backed history for higher-context AI (install operator for that path—see Desktop docs)
+1. **Operator (optional):** Runs in-cluster; assessments, events, Argo CD status collection, and status signaling
+2. **VS Code Extension:** Direct kubectl access; richer dashboards, assessments, and Argo CD graph when operator or Argo CD is present
+3. **Desktop App:** Standalone IDE; Pro uses portal auth and operator-backed history for AI
+4. **Portal:** Account management and operator registration for paid tiers
 
 ## Key Features
 
 - ✅ **Cluster IDE workflows** — Tree navigation, resources, Helm, events, logs, port-forwards, and more in VS Code; Desktop targets the same family of workflows standalone
+- ✅ **Argo CD graph & GitOps** — Application graph with sync/health badges, drift details, and sync/refresh from VS Code (and Argo CD manager in Desktop)
 - ✅ **Well-Architected Framework** - Comprehensive cluster validation
 - ✅ **Multi-Cluster Management** - Handle multiple clusters easily
 - ✅ **Operator Status Signaling** - Tier and health visibility for connected tools
@@ -72,4 +84,5 @@ graph LR
 - [GitHub - VS Code Extension](https://github.com/alto9/kube9-vscode)
 - [GitHub - Operator](https://github.com/alto9/kube9-operator)
 - [Kube9 Desktop](https://alto9.com) — Freemium desktop IDE; product and pricing updates on the Alto9 site
+- [Kube9 Portal](https://app.kube9.io) — Accounts, billing, and operator API keys
 
