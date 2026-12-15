@@ -1,129 +1,145 @@
 # Agent workflow
 
-Forge orchestrates work through six phases. Each phase has a primary agent (and sometimes subagents) with clear responsibilities.
+Forge orchestrates work through a **delivery spine** and a **calendar cadence**. Agents and skills live in the superrepo `.cursor/` harness. Product truth lives in each submodule `.ai/`. Shareable internal narrative lives in Google Drive **Forge Ops**, grouped by product (`kube9/`, `control9/`) plus `_shared/` for the operator guide. Ignore riffsync, forge, docs site, and alto9.com for Drive portfolios. Google resource ids stay in gitignored `.env`.
 
-## Flow overview
+## Delivery spine
 
 ```mermaid
 flowchart TD
     subgraph Planning
-        PO[Product Owner] --> Arch[Architect]
-        Arch --> Plan[Planner]
+        PO[Product Owner Owen] --> Arch[Architect Archie]
+        Arch --> PM[Project Manager Mary]
     end
     subgraph Execution
-        Plan --> TW[Technical Writer]
-        TW --> Eng[Engineer]
-        Eng --> QA[Quality Assurance]
+        PM --> TW[Technical Writer Ted]
+        TW --> Eng[Engineer Edgar]
+        Eng --> QA[Quality Analyst Quinn]
     end
 ```
 
 **Planning:** Vision → Architecture → Roadmap  
-**Execution:** Refine tickets → Implement (with tests) → Review
+**Execution:** Refine tickets → Implement → Review
 
----
+Marketing Manager (Marge) joins **Ideate** for portfolio messaging. Release Manager (Rick) owns ship dates and validation. Harness Engineer (Harold) keeps `.cursor/` trimmed.
 
-## Phase 1: Product Owner
+## Calendar cadence (orthogonal)
 
-**When:** You provide product intake, strategy, or market input (often ahead of or with `/architect-this`).
+Google Calendar is the **work queue** for standing role work. You run **`/calendar-run`** on an event. Mary seeds series with **`/schedule-cadences`**.
 
-**What it does:** Maintains product direction. Reads `vision.json` and `project.json`, decides whether vision or project metadata needs updates, and hands off to the Architect when technical alignment is required.
+```mermaid
+flowchart LR
+  Cal[Google Calendar event] --> Run["/calendar-run"]
+  Run --> Agent[Owning agent]
+  Agent --> Drive[Forge Ops Drive docs]
+  Agent --> Ai[".ai and tracker"]
+```
 
-**Owns:** `.ai/vision.json`, `.ai/project.json` (with your review)
+| Skill | Purpose |
+|-------|---------|
+| `/calendar-run` | Fetch event, parse `role:` / `skill:`, load Drive docs, dispatch agent |
+| `/schedule-cadences` | Bootstrap recurring series (standup, weekly reviews, audits) |
+| `/manage-marketing-calendar` | Marge Sheet modes (also via calendar-run) |
 
----
+Templates: `.cursor/skills/reference/cadence-event-templates.md`.  
+Env keys: `.env.example` + `.cursor/skills/reference/forge-env.md`.  
+Roles registry: `.cursor/forge/roles.json`.
 
-## Phase 2: Architect
+### Agenda creation
 
-**Command:** `/architect-this {your prompt}`
+1. **Bootstrap once** — ask Mary to seed cadences.
+2. **Recurrence** — Calendar repeats events; you run `/calendar-run`.
+3. **Follow-ons** — Rick/Marge/Mary create dated events during real work (releases, campaigns).
+4. **Ad-hoc** — ask for a one-off or run an agent in chat.
 
-**What it does:** High-level design. Loads the vision, runs a clarity check, invokes the right **domain SME** subagents to update contracts, then hands a recap to the Planner.
+### Marketing Campaigns Sheet
 
-**Owns:** `knowledge_map.json` structure; delegates content to domain folders.
+Marge owns the **Marketing Campaigns** spreadsheet (campaign SoT). Phase A: she emits structured Sheet patches (Drive MCP cannot edit cells yet). Schema and readiness: `.cursor/skills/marketing/resources/`.
 
-### Domain subagents (invoked by Architect)
+## Ideate (`/ideate`)
 
-| Subagent | Scope |
-|----------|-------|
-| **Runtime** | Configuration, startup, lifecycle, execution |
-| **Business logic** | Domain model, user stories, errors |
-| **Data** | Model, persistence, consistency |
-| **Interface** | Input, presentation, interaction |
-| **Integration** | APIs, external systems, messaging |
-| **Operations** | Build, deploy, observability, security |
+Large initiatives. Creates `.cursor/.tmp/<session>/` for research and open questions. Product Owner runs a strategic gate; Architect fans out domain SMEs; Marketing Manager contributes positioning notes. Contracts changes land in submodule worktrees under `.worktrees/` as `.ai`-only Change Requests, then Project Manager packages the roadmap.
 
-Each owns `.ai/<domain>/` and updates it when the Architect delegates.
+## Intake (`/intake`)
 
----
+Small feature or defect expected to become a **single issue**. Product Owner, Architect, and Technical Writer work inline (no tmp folder). Questions are asked and answered in chat; output is written onto the issue.
 
-## Phase 3: Planner
+## Phase: Product Owner (Owen)
 
-**Command:** `/plan-roadmap`
+Maintains `.ai/vision.json` and `.ai/project.json`. Owns **Product Voice** (`.cursor/rules/product-voice.mdc`). Blocking strategic gate during Ideate. Drive: Product Brief, Competitive Brief, Priority Snapshot.
 
-**What it does:** Aligns GitHub milestones and issues with the vision and knowledge map. Pulls milestones and issues from GitHub, then creates or updates them. GitHub is the source of truth.
+## Models
 
-**Owns:** Milestones, issue titles/bodies at the roadmap level
+See `.cursor/skills/reference/model-policy.md`.
 
----
+- **Think** (`inherit`, strong parent): Product Owner, Architect, Quality Assurance
+- **Standard** (`inherit`): Project Manager, Technical Writer, Engineer, Marketing Manager, Release Manager, Harness Engineer
+- **Fast** (`fast`): domain SMEs via `Task(subagent_type="*-sme")` (not `generalPurpose`)
 
-## Phase 4: Technical Writer (refining)
+## Phase: Architect (Archie)
 
-**Command:** `/refine-issue {GitHub issue link}`
+Owns `knowledge_map.json` structure and coherence. Invokes domain SMEs as real Task agents (`business-logic-sme`, `data-sme`, …) with `model: fast`:
 
-**What it does:** Turns a roadmap issue into implementation-ready detail. Retrieves the issue, creates the **parent** branch `feature/issue-<parent>` from `main`, **pushes** it, and **links** it to the parent issue (GitHub Development / `gh` / MCP). Consults SMEs, updates the issue body (user story, steps, how to test, acceptance criteria). Creates **sub-issues on GitHub when useful** (including a single sub-issue)—but does **not** create a separate git branch for each sub-issue.
+| SME | Scope |
+|-----|-------|
+| Runtime | Configuration, startup, lifecycle, execution |
+| Business logic | Domain model, stories, errors |
+| Data | Model, persistence, consistency |
+| Interface | Input, presentation, interaction |
+| Integration | APIs, external systems, messaging |
+| Operations | Build, deploy, observability, security |
+| Schemas | JSON Schema contracts when mapped |
 
-**Outputs:** Parent branch on the remote, linked to the parent issue; refined parent; optional sub-issues as GitHub tickets only.
+## Phase: Project Manager (Mary)
 
-**Hands off to:** Engineer (for implementation branches and code)
+Packages milestones and epic-level issues after Ideate (`/plan-roadmap`). Facilitates standup and sprint workload audits. Seeds Forge calendar cadences. Uses the submodule’s configured provider (GitHub or GitLab).
 
----
+## Phase: Technical Writer (Ted) (`/refine`)
 
-## Phase 5: Engineer (building)
+Refines issue bodies and acceptance criteria. May complete `.ai` contracts in a **contracts** worktree. Does **not** create feature branches. Weekly docs refresh cadence via calendar.
 
-**Command:** `/build-from-github` with a GitHub issue link (parent or sub-issue)
+## Phase: Engineer (Edgar) (`/build-from-github`, `/build-from-review`)
 
-**What it does:**
+Implements in a **build** worktree under `{superrepo}/.worktrees/{repoRef}/…`. Leaves the active submodule checkout on `main`. Opens or updates a Change Request (PR or MR).
 
-1. Resolves the issue; creates or checks out `feature/issue-<N>` with root `main` (top-level) or the parent’s `feature/issue-<parent>` (sub-issue).
-2. Pushes and **links** that branch to **that** issue if needed.
-3. Implements scoped changes.
-4. Runs project validation (**tests**, **lint**, **build** — infer from `package.json`, Makefile, CI, or repo docs). **Does not commit or open a PR until required checks pass** (fix or stop and report).
-5. Scans the diff for security issues.
-6. Commits, pushes, opens a PR (using `.github/pull_request_template.md` when present).
+## Phase: Quality Analyst (Quinn) (`/review`)
 
-**Outputs:** Pull request ready for Quality Assurance.
+Formal review of a Change Request. Optional board status updates. Does **not** merge. Owns Quality Gates Drive doc.
 
----
+## Release Manager (Rick)
 
-## Phase 6: Quality Assurance (review)
+Release cut and T-2 validation Calendar events. Release Checklist and Release Notes Draft in Drive.
 
-**Command:** `/review-pr {GitHub PR link}`
+## Harness Engineer (Harold)
 
-**What it does:** Reviews the PR for correctness and security, posts review comments. **Humans merge** when satisfied.
+Weekly harness friction review. Owns writing mechanics in `persona.mdc`. No harness ADR stack. Anti-bloat: delete or shrink, never accumulate lore.
 
-**Outputs:** Feedback on the PR; no automatic merge
+## Anti-bloat rules
 
----
+1. Drive docs are living and few; overwrite current state.
+2. Agents never paste full Drive docs into `.cursor/` or `.ai/`.
+3. Retrospectives stay short provider comments.
+4. No harness ADR folder.
+5. `roles.json` logical pointers only; Google ids only in `.env`.
+6. No Google calendar/Drive identifiers in git.
 
-## Commands summary
+## Worktrees
 
-| Command | Phase | Input | Output |
-|---------|-------|-------|--------|
-| `/architect-this` | Architecting | Prompt | Updated `.ai` docs |
-| `/plan-roadmap` | Planning | Vision + knowledge map | Synced GitHub milestones/issues |
-| `/refine-issue` | Refining | Issue URL | Parent branch + link; refined tickets; optional sub-issues |
-| `/build-from-github` | Building | Issue URL | PR (after all tests/lint pass) |
-| `/review-pr` | Reviewing | PR URL | Review on PR |
+```text
+{superrepo}/.worktrees/
+  {repoRef}/
+    contracts-{session}/
+    build-issue-{N}/
+    pr-{N}-review/
+```
 
----
+Record paths in `.cursor/.tmp/<session>/worktrees.md`. Prefer the shipped `worktree-workspace` utility over ad-hoc bash.
 
-## Chat participants (VS Code / Cursor)
+## SetupSubmodule
 
-| Participant | Purpose |
-|-------------|---------|
-| **@forge-help** | Workflow guide and next-step guidance |
-| **@product-owner** | Step 1: maintain product vision and project direction |
-| **@architect** | Step 2: update technical contracts and knowledge map |
-| **@planner** | Step 3: align milestones/issues with documented direction |
-| **@technical-writer** | Step 4: refine issues into implementation-ready tickets |
-| **@engineer** | Step 5: implement and validate changes before PR |
-| **@quality-assurance** | Step 6: review PR correctness and security |
+LLM-callable skill. When agents start work in a submodule missing `vision.json`, `project.json`, or the knowledge map tree, they run SetupSubmodule to add the structure with honest placeholders (no invented product facts).
+
+## Provider rules
+
+- Detect provider from the submodule remote (`detect-provider`).
+- Do not hardcode `gh` or `pull/N/head` in orchestration skills.
+- Never run `gh` / `glab` in a sandboxed terminal.
